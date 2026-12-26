@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Indoor Mapping and Navigation Platform</title>
+<meta name="claude:search" content="Interactive demonstration of an AI indoor mapping and navigation platform. Visitors try floor plan reconstruction, CCTV obstruction detection, positioning, natural-language search, A* routing, an admin dashboard and a mobile app on a fictional mall. Dark technical interface; AI and camera data are simulated.">
+</head>
+<body>
+<a class="skip" href="#floorplan">Skip to the demonstrations</a>
+<header class="top">
+  <a href="#hero" class="brand">Indoor Navigation Platform</a>
+  <nav aria-label="Sections">
+    <a href="#floorplan">Mapping</a><a href="#cctv">CCTV</a><a href="#positioning">Positioning</a><a href="#assistant">Assistant</a><a href="#routing">Routing</a><a href="#admin">Admin</a><a href="#mobile">Mobile</a><a href="#architecture">Architecture</a><a href="#story">End to end</a>
+  </nav>
+  <div class="global">
+    <button class="btn small" id="g-obstacle"></button>
+    <button class="btn small" id="g-reset" data-icon="rotate-ccw">Reset</button>
+  </div>
+  <div class="progress"><i></i></div>
+</header>
+
+<main>
+<section id="hero">
+  <div class="hero-canvas" role="img" aria-label="3D model of a three-floor building with a route, camera views and a moving visitor"></div>
+  <div class="hero-copy">
+    <h1>Buildings Change. Navigation Should Adapt.</h1>
+    <p>An AI-powered indoor mapping and context-aware navigation platform that transforms building floor plans into intelligent, dynamic navigation environments.</p>
+    <div class="row"><a class="btn primary" href="#floorplan">Explore the System</a><a class="btn" href="#architecture">View Architecture</a></div>
+    <ul class="tech"><li data-icon="map">AI Mapping</li><li data-icon="cctv">CCTV Analytics</li><li data-icon="locate-fixed">Indoor Positioning</li><li data-icon="route">Intelligent Routing</li><li data-icon="message-square">LLM Assistant</li></ul>
+    <p class="honest">Final-year research demonstration. AI detections, camera footage and positioning are simulated; the A* route search is real.</p>
+  </div>
+</section>
+
+<section id="floorplan" class="scrolly" data-len="300">
+  <div class="stick">
+    <div class="head"><h2>From Architectural Drawings to Intelligent Indoor Maps</h2><p>Component 1 of 5. An administrator uploads a PDF, PNG, JPG, DXF or CAD drawing, reviews what the AI proposes, and publishes it. Scroll, or run it yourself.</p></div>
+    <div class="toolbar">
+      <button class="btn" data-act="sample" data-icon="file-input">Upload sample floor plan</button>
+      <label class="btn" data-icon="upload">Upload your file<input type="file" class="fp-file" accept=".pdf,.png,.jpg,.jpeg,.dxf,.dwg"></label>
+      <button class="btn primary" data-act="run" data-icon="scan-line">Run AI reconstruction</button>
+      <span class="sep"></span>
+      <button class="chip" data-act="walls" aria-pressed="true">Show detected walls</button><button class="chip" data-act="doors" aria-pressed="true">Show detected doors</button><button class="chip" data-act="labels" aria-pressed="true">Show room labels</button><button class="chip" data-act="paths" aria-pressed="true">Show navigation paths</button>
+      <button class="chip" data-act="view">Showing both</button>
+      <span class="sep"></span>
+      <button class="btn" data-act="edit" data-icon="pencil">Edit a detected element</button><button class="btn" data-act="approve" data-icon="check">Approve map</button><button class="btn" data-act="export" data-icon="download">Export JSON</button>
+    </div>
+    <ol class="fp-steps"></ol>
+    <div class="fp-compare" data-view="both">
+      <figure class="a"><figcaption>Original architectural floor plan</figcaption><div class="fp-original"></div></figure>
+      <figure class="b"><figcaption>AI-generated structured map (simulated)</figcaption><div class="fp-generated"></div><div class="fp-inspector" hidden></div></figure>
+    </div>
+    <div class="legend"><span style="--c:#c9d2e3">Walls</span><span style="--c:#ff9f43">Doors</span><span style="--c:#4c7df0">Rooms</span><span style="--c:#35d6f5">Corridors</span><span style="--c:#9b87f5">Stairs</span><span style="--c:#f5d547">Elevators</span><span style="--c:#45e0a0">Navigation paths</span><b class="fp-status" aria-live="polite"></b></div>
+  </div>
+</section>
+
+<section id="cctv">
+  <div class="head"><h2>Your Building Is Constantly Being Observed</h2><p>Component 2 of 5. Cameras watch walkways for temporary changes. Calibration ties each image to the floor plan, so a detection becomes a map location.</p></div>
+  <div class="cam-list"></div>
+  <div class="cctv-stage">
+    <figure><figcaption>Camera view (simulated sample footage)</figcaption><canvas width="640" height="360" role="img" aria-label="Simulated camera view with detection boxes"></canvas>
+      <div class="checks"><label class="check"><input type="checkbox" data-overlay="boxes" checked> Detections and tracking IDs</label><label class="check"><input type="checkbox" data-overlay="walkable" checked> Walkable area</label><label class="check"><input type="checkbox" data-overlay="coverage" checked> Coverage and mapping lines</label></div></figure>
+    <figure><figcaption>Same detections on the floor plan</figcaption><div class="cctv-map"></div><dl class="cam-meta"></dl></figure>
+    <svg class="link-layer" aria-hidden="true"></svg>
+  </div>
+  <div class="toolbar"><button class="btn primary" data-act="box"></button><button class="btn" data-act="cover"></button><button class="btn" data-act="change" data-icon="construction">Simulate layout change</button></div>
+  <div class="verify-wrap">
+    <div><ol class="verify"><li>Detected</li><li>Temporal verification</li><li>Mapped to corridor</li><li>Graph updated and admin notified</li></ol><div class="verify-bar"><i></i></div><p class="verify-text" aria-live="polite"></p><p class="muted">The demo verifies for 5 seconds. A deployment would tune this window.</p></div>
+    <div class="kinds">
+      <div class="kind" data-kind="movement" style="--c:#35d6f5"><b>Normal pedestrian movement</b><p>Tracked, then ignored. The path stays open.</p></div>
+      <div class="kind" data-kind="temp" style="--c:#ff9f43"><b>Temporary obstruction</b><p>Stationary in the walkway long enough. The edge closes until it clears.</p></div>
+      <div class="kind" data-kind="perm" style="--c:#9b87f5"><b>Potential permanent change</b><p>Persists across days. An admin decides whether the map changes.</p></div>
+    </div>
+  </div>
+  <p class="explain"><b>How a pixel becomes a map position.</b> Four floor points visible to a camera are matched to the same points on the plan. They define a homography, a 3×3 transform that maps the bottom of each bounding box to plan coordinates. This demo computes that transform in the browser.</p>
+</section>
+
+<section id="positioning">
+  <div class="head"><h2>Know Where the Visitor Is</h2><p>Component 3 of 5. Several signals estimate the visitor’s position and how sure the system is. These are simulated results, not real indoor measurements.</p></div>
+  <div class="methods chips"></div>
+  <div class="two wide-left">
+    <div><div class="chips"><button class="chip" data-level="1">Level 1</button><button class="chip" data-level="2">Level 2</button><button class="chip" data-level="3">Level 3</button><button class="chip" data-act="follow">Follow visitor</button></div><div class="pos-map"></div></div>
+    <aside class="readout"><span class="muted">Visitor position (simulated)</span><h3 class="pos-where"></h3>
+      <span class="muted">Position confidence</span><b class="big pos-conf"></b><div class="pos-meter meter"><i></i></div>
+      <dl><dt>Uncertainty</dt><dd class="pos-radius"></dd><dt>Last updated</dt><dd class="pos-age"></dd></dl><p class="pos-note muted"></p>
+      <h4>Position history</h4><ul class="pos-history"></ul>
+      <div class="row"><button class="btn small" data-act="pause">Pause walking</button><button class="btn small" data-act="scan">Scan QR (simulated)</button></div></aside>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="head"><h2>Search Naturally. Find Places Intelligently.</h2><p>Component 4 of 5. The model’s only job is to understand the request. Shops, geometry and route availability come from the database and the routing engine, never from the model. No LLM API is connected here: a rule-based stand-in plays its part.</p></div>
+  <ol class="pipeline"></ol>
+  <div class="three">
+    <div class="chat"><div class="chat-log" aria-live="polite"><p class="msg bot">Hello. Ask me where something is in Meridian Mall.</p></div><div class="suggest chips"></div>
+      <form><input placeholder="Ask about a shop or facility" aria-label="Your question" maxlength="120"><button class="btn primary">Ask</button></form></div>
+    <div class="trace" aria-live="off"><b>Pipeline data</b><p class="muted">Ask a question to see what passes between each stage.</p></div>
+    <div><div class="chips ask-levels"></div><div class="ask-map"></div></div>
+  </div>
+</section>
+
+<section id="routing">
+  <div class="head"><h2>The Shortest Route Is Not Always the Best Route</h2><p>Component 5 of 5. A* searches the corridor graph on every change. Click any corridor on the map to block or restore it.</p></div>
+  <div class="toolbar">
+    <label>Destination<select name="dest"></select></label>
+    <button class="btn primary" data-act="obstacle" data-icon="package">Simulate obstacle</button><button class="btn" data-act="clear" data-icon="package-x">Remove obstacle</button>
+    <label>Corridor<select name="seg"></select></label><button class="btn" data-act="block">Block corridor</button><button class="btn" data-act="restore">Restore corridor</button>
+    <label class="check"><input type="checkbox" name="wheel"> Wheelchair-accessible routing</label>
+  </div>
+  <div class="two wide-left">
+    <div><div class="chips"><button class="chip" data-level="1">Level 1</button><button class="chip" data-level="2">Level 2</button><button class="chip" data-level="3">Level 3</button><button class="chip" data-act="replay">Replay search</button></div><div class="route-map"></div>
+      <p class="muted">Green: current route. Dashed grey: route with nothing blocked. Red: blocked. Dotted amber: not step-free. Lit nodes: explored by A*.</p></div>
+    <aside class="readout">
+      <dl><dt>Original route</dt><dd class="r-base"></dd><dt>New route</dt><dd class="r-new"></dd><dt>Walking time at 1.3 m/s</dt><dd class="r-time"></dd><dt>Calculation time (measured)</dt><dd class="r-ms"></dd><dt>Nodes explored</dt><dd class="r-explored"></dd><dt>Blocked</dt><dd class="r-blocked"></dd><dt>Path uses</dt><dd class="r-via"></dd></dl>
+      <ol class="r-steps steps-list"></ol></aside>
+  </div>
+</section>
+
+<section id="admin">
+  <div class="head"><h2>One Intelligent Platform. Complete Facility Control.</h2><p>The administrator’s web application. Changes made here reach search, routing and the phone at once.</p></div>
+  <div class="window"><div class="window-bar">Facility console: Meridian Mall (sample data)</div><div class="admin"><nav class="admin-nav" aria-label="Admin"></nav><div class="admin-body"></div></div></div>
+</section>
+
+<section id="mobile">
+  <div class="two phone-layout">
+    <div class="head"><h2>Intelligent Indoor Navigation in Your Pocket</h2><p>Search, pick a place, start walking, then put an obstacle in the way.</p>
+      <ol class="howto"><li>Tap a popular destination or search in plain words.</li><li>Check the route, floor and step-free setting.</li><li>Start navigation and press “Walk”.</li><li>Press “Simulate obstacle” before the visitor reaches the far half of Corridor B.</li></ol></div>
+    <div class="phone"><div class="notch"></div><div class="screen"></div><nav class="tabbar" aria-label="App"></nav></div>
+  </div>
+</section>
+
+<section id="architecture" class="scrolly" data-len="120">
+  <div class="stick"><div class="head"><h2>Five Components. One Intelligent Ecosystem.</h2><p>Numbers mark the five research components. Rounded shapes are shared infrastructure.</p></div>
+    <div class="flow-chips chips"></div><div class="arch-scroll"><div class="arch"></div></div><p class="flow-note" aria-live="polite"></p></div>
+</section>
+
+<section id="story" class="scrolly" data-len="520">
+  <div class="stick">
+    <div class="head"><h2>One visit, end to end</h2></div>
+    <div class="s-bar"><button class="btn primary" data-act="play"></button><button class="btn" data-act="prev" data-icon="chevron-left" aria-label="Previous step"></button><button class="btn" data-act="next" data-icon="chevron-right" aria-label="Next step"></button><div><span class="s-count muted"></span><h3 class="s-title" aria-live="polite"></h3></div></div>
+    <div class="s-ticks"></div>
+    <div class="s-grid">
+      <div class="s-panel" data-panel="admin"><h4>Admin dashboard</h4><dl class="s-admin"></dl></div>
+      <div class="s-panel" data-panel="cctv"><h4>CCTV monitoring</h4><div class="s-cctv"></div></div>
+      <div class="s-panel" data-panel="map"><h4>Indoor map</h4><div class="s-map"></div></div>
+      <div class="s-panel" data-panel="phone"><h4>Mobile app</h4><div class="s-phone"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <h3>What is real in this demonstration</h3>
+  <div class="two">
+    <ul><li><b>Implemented:</b> A* route search, graph generation from corridors and doors, camera-to-plan homography, map editing and versioning, shared event state.</li></ul>
+    <ul><li><b>Simulated:</b> floor plan AI, object detection and confidence, CCTV footage, visitor positioning, the LLM, visitor counts. Meridian Mall is fictional.</li></ul>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
